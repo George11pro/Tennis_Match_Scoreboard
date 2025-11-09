@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Новый матч</title>
+    <link rel="stylesheet" href="/static/tennis.css">
+</head>
+<body>
+    <div class="container">
+        <h1>⚔️ Создание нового матча</h1>
+
+        <form method="POST" action="/new-match">
+            <div class="form-group">
+                <label for="player1_id">Игрок 1:</label>
+                <select name="player1_id" id="player1_id" required>
+                    <option value="">Выберите игрока 1</option>
+                    <option value="1">Игрок 1</option>
+                    <option value="2">Игрок 2</option>
+                    <!-- Добавьте других игроков из базы данных -->
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="player2_id">Игрок 2:</label>
+                <select name="player2_id" id="player2_id" required>
+                    <option value="">Выберите игрока 2</option>
+                    <option value="1">Игрок 1</option>
+                    <option value="2">Игрок 2</option>
+                    <!-- Добавьте других игроков из базы данных -->
+                </select>
+            </div>
+
+            <button type="submit">Начать матч</button>
+        </form>
+
+        <a href="/" class="back-link">⬅ Назад</a>
+    </div>
+</body>
+</html>

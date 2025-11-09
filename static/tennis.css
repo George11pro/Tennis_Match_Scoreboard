@@ -1,0 +1,49 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f5f5f5;
+    padding: 40px;
+}
+
+.tennis-table {
+    border-collapse: collapse;
+    width: 70%;
+    margin: 20px auto;
+    background-color: white;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+.tennis-table th, .tennis-table td {
+    border: 1px solid #ccc;
+    padding: 10px;
+    text-align: center;
+}
+
+.tennis-table th {
+    background-color: #3498db;
+    color: white;
+}
+
+button {
+    background-color: #2ecc71;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background-color: #27ae60;
+}
+
+.leading td {
+    background-color: #e0ffe0;
+    font-weight: bold;
+}
+
+.match-finished {
+    text-align: center;
+    margin-top: 20px;
+    color: #2c3e50;
+}

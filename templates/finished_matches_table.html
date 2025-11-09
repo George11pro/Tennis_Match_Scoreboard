@@ -1,0 +1,35 @@
+<div class="finished-matches">
+    <h2>Завершенные матчи</h2>
+
+    <div class="matches-filter">
+        <form method="GET" action="/matches">
+            <label for="player_name">Filter by name:</label>
+            <input type="text" id="player_name" name="player_name" placeholder="Введите имя игрока">
+            <button type="submit">Apply Filter</button>
+        </form>
+        <a href="/matches" class="reset-filter">Reset Filter</a>
+    </div>
+
+    <table class="matches-table">
+        <thead>
+            <tr>
+                <th>Player One</th>
+                <th>Player Two</th>
+                <th>Winner</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for match in matches %}
+            <tr>
+                <td>{{ match.player1_name }}</td>
+                <td>{{ match.player2_name }}</td>
+                <td class="winner-cell">{{ match.winner_name }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3" class="no-matches">Нет завершенных матчей</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

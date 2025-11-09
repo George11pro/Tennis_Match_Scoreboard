@@ -1,0 +1,10 @@
+# Not recommended
+c = ['UK', 'USA', 'UAE']
+
+for x in c:
+    print(x)
+
+# Recommended
+cities_list = ['UK', 'USA', 'UAE']
+for city in cities_list:
+    print(city)
