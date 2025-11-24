@@ -1,3 +1,4 @@
+
 class GameService:
     def __init__(self):
         self.player_1_score = 0
@@ -14,9 +15,7 @@ class GameService:
         }
 
     def update_score(self, player: str):
-        """
-        Метод для добавления очков в гейме
-        """
+        """ Метод для добавления очков в гейме """
         if player not in ("player_1", "player_2"):
             raise ValueError("Игрок должен быть 'player_1' или 'player_2'")
 
@@ -38,9 +37,7 @@ class GameService:
         return self._has_winner(self.player_1_score, self.player_2_score, min_points=4)
 
     def change_score(self):
-        """
-        Возвращает текстовое представление счёта согласно теннисным правилам
-        """
+        """ Возвращает текстовое представление счёта согласно теннисным правилам """
         p1 = self.player_1_score
         p2 = self.player_2_score
 
@@ -62,9 +59,7 @@ class GameService:
         return f"Счёт: Player 1 - {score_p1}, Player 2 - {score_p2}"
 
     def demonstrate_score(self):
-        """
-        Печатает текущий счёт
-        """
+        """ Печатает текущий счёт """
         print(self.change_score())
 
     def to_dict(self):
@@ -85,9 +80,7 @@ class GameService:
 
 
 class GameServiceTieBreak(GameService):
-    """
-    Тайбрейк до 7 очков с разницей минимум в 2
-    """
+    """ Тайбрейк до 7 очков с разницей минимум в 2 """
     def end_point(self):
         p1 = self.player_1_score
         p2 = self.player_2_score

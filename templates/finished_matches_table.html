@@ -1,21 +1,23 @@
 <div class="finished-matches">
-    <h2>Завершенные матчи</h2>
+    <h2>🏆 Завершенные матчи</h2>
 
     <div class="matches-filter">
         <form method="GET" action="/matches">
-            <label for="player_name">Filter by name:</label>
-            <input type="text" id="player_name" name="player_name" placeholder="Введите имя игрока">
-            <button type="submit">Apply Filter</button>
+            <label for="player_name">Фильтр по имени:</label>
+            <input type="text" id="player_name" name="player_name"
+                   value="{{ player_name_filter }}" placeholder="Введите имя игрока">
+            <button type="submit" class="btn-filter">Применить фильтр</button>
+            <a href="/matches" class="btn-reset">Сбросить фильтр</a>
         </form>
-        <a href="/matches" class="reset-filter">Reset Filter</a>
     </div>
 
+    {% if matches %}
     <table class="matches-table">
         <thead>
             <tr>
-                <th>Player One</th>
-                <th>Player Two</th>
-                <th>Winner</th>
+                <th>Игрок 1</th>
+                <th>Игрок 2</th>
+                <th>Победитель</th>
             </tr>
         </thead>
         <tbody>
@@ -25,11 +27,18 @@
                 <td>{{ match.player2_name }}</td>
                 <td class="winner-cell">{{ match.winner_name }}</td>
             </tr>
-            {% else %}
-            <tr>
-                <td colspan="3" class="no-matches">Нет завершенных матчей</td>
-            </tr>
             {% endfor %}
         </tbody>
     </table>
+    {% else %}
+    <div class="no-matches">
+        {% if player_name_filter %}
+        <p>Не найдено завершенных матчей для игрока "{{ player_name_filter }}"</p>
+        <a href="/matches" class="btn">Показать все матчи</a>
+        {% else %}
+        <p>Нет завершенных матчей</p>
+        <a href="/new-match" class="btn">➕ Создать первый матч</a>
+        {% endif %}
+    </div>
+    {% endif %}
 </div>

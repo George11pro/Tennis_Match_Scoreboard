@@ -13,9 +13,9 @@
                 <label for="player1_id">Игрок 1:</label>
                 <select name="player1_id" id="player1_id" required>
                     <option value="">Выберите игрока 1</option>
-                    <option value="1">Игрок 1</option>
-                    <option value="2">Игрок 2</option>
-                    <!-- Добавьте других игроков из базы данных -->
+                    {% for player in players %}
+                    <option value="{{ player.id }}">{{ player.name }}</option>
+                    {% endfor %}
                 </select>
             </div>
 
@@ -23,16 +23,16 @@
                 <label for="player2_id">Игрок 2:</label>
                 <select name="player2_id" id="player2_id" required>
                     <option value="">Выберите игрока 2</option>
-                    <option value="1">Игрок 1</option>
-                    <option value="2">Игрок 2</option>
-                    <!-- Добавьте других игроков из базы данных -->
+                    {% for player in players %}
+                    <option value="{{ player.id }}">{{ player.name }}</option>
+                    {% endfor %}
                 </select>
             </div>
 
-            <button type="submit">Начать матч</button>
+            <button type="submit" class="btn">Начать матч</button>
         </form>
 
-        <a href="/" class="back-link">⬅ Назад</a>
+        <a href="/" class="btn">⬅ Назад</a>
     </div>
 </body>
 </html>

@@ -3,44 +3,25 @@
 <head>
     <title>Матч #{{ match_id }}</title>
     <meta charset="utf-8">
-    <link rel="stylesheet" href="/static/css/tennis.css">
-    <style>
-        body { font-family: Arial, sans-serif; margin: 40px; }
-        .buttons { margin: 30px 0; text-align: center; }
-        button {
-            padding: 12px 25px;
-            margin: 0 10px;
-            font-size: 16px;
-            background-color: #3498db;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-        button:hover { background-color: #2980b9; }
-        a { color: #007bff; text-decoration: none; margin-right: 15px; }
-        a:hover { text-decoration: underline; }
-        .navigation { margin: 20px 0; }
-    </style>
+    <link rel="stylesheet" href="/static/tennis.css">
 </head>
 <body>
-    <h1>🎾 Текущий матч #{{ match_id }}</h1>
+    <div class="container">
+        <h1>🎾 Текущий матч</h1>
 
-    {{ match_table|safe }}
+        <div class="match-header">
+            <h2>{{ player1_name }} vs {{ player2_name }}</h2>
+            <p class="match-id">ID матча: {{ match_id }}</p>
+        </div>
 
-    {% if not is_match_finished %}
-    <div class="buttons">
-        <form action="/match/{{ match_id }}" method="POST">
-            <p><strong>Кто выиграл очко?</strong></p>
-            <button type="submit" name="winner" value="player1">🎯 {{ player1_name }}</button>
-            <button type="submit" name="winner" value="player2">🎯 {{ player2_name }}</button>
-        </form>
-    </div>
-    {% endif %}
+        <!-- ТАБЛИЦА МАТЧА -->
+        {{ match_table|safe }}
 
-    <div class="navigation">
-        <a href="/">⬅ На главную</a>
-        <a href="/matches">📜 К списку матчей</a>
+        <div class="navigation">
+            <a href="/" class="btn">⬅ На главную</a>
+            <a href="/matches" class="btn">📜 К списку матчей</a>
+            <a href="/new-match" class="btn">➕ Новый матч</a>
+        </div>
     </div>
 </body>
 </html>

@@ -12,16 +12,16 @@ class UngoingMatch:
         return self.active_matches.get(match_id)
 
     def get_match(self, match_id: int) -> Optional[MatchDTO]:
-        """Возвращает информацию о матче по ID"""
+        # Возвращает информацию о матче по ID
         return self.match_info.get(match_id)
 
     def set_match_info(self, match_id: int, match_dto: MatchDTO, match_service: MatchService):
-        """Сохраняет информацию и сервис матча"""
+        # Сохраняет информацию и сервис матча
         self.match_info[match_id] = match_dto
         self.active_matches[match_id] = match_service
 
     def finish_match(self, match_id: int):
-        """Завершает матч"""
+        # Завершает матч
         self.active_matches.pop(match_id, None)
         self.match_info.pop(match_id, None)
 
@@ -60,7 +60,7 @@ class UngoingMatch:
         return True
 
     def load_match_from_state(self, match_id: int, match_dto: MatchDTO) -> bool:
-        """Загружает матч из сохраненного состояния"""
+        # Загружает матч из сохраненного состояния
         if match_dto and match_dto.score:
             try:
                 # Создаем новый MatchService и восстанавливаем состояние

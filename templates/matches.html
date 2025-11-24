@@ -3,23 +3,19 @@
 <head>
     <title>Завершенные матчи</title>
     <meta charset="utf-8">
-    <link rel="stylesheet" href="/static/css/tennis.css">
-    <style>
-        body { font-family: Arial, sans-serif; margin: 40px; }
-        .navigation { margin: 20px 0; }
-        a { color: #007bff; text-decoration: none; margin-right: 15px; }
-        a:hover { text-decoration: underline; }
-    </style>
+    <link rel="stylesheet" href="/static/tennis.css">
 </head>
 <body>
-    <h1>🎾 История матчей</h1>
+    <div class="container">
+        <h1>🎾 История матчей</h1>
 
-    {{ matches_table|safe }}
+        {{ matches_table|safe }}
 
-    <div class="navigation">
-        <a href="/">⬅ На главную</a>
-        <a href="/new-match">➕ Новый матч</a>
-        <a href="/players">👥 Список игроков</a>
+        <div class="navigation">
+            <a href="/" class="btn">⬅ На главную</a>
+            <a href="/new-match" class="btn">➕ Новый матч</a>
+            <a href="/players" class="btn">👥 Список игроков</a>
+        </div>
     </div>
 </body>
 </html>

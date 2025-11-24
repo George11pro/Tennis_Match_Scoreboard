@@ -4,18 +4,14 @@ from dto.player_dto import PlayerDTO
 
 
 class PlayersService:
-    """
-    Сервис получения объектов игроков (PlayerOrm) через абстрактный репозиторий.
-    """
 
+    # Сервис получения объектов игроков (PlayerOrm) через абстрактный репозиторий.
     def __init__(self, repository: PlayerRepository):
         self._repository = repository
 
     def get_player(self, player_id: int) -> PlayerDTO:
 
-        """
-        Возвращает PlayerOrm по id или бросает исключение, если не найден.
-        """
+        # Возвращает PlayerOrm по id или бросает исключение, если не найден.
         player = self._repository.get_by_id(player_id)
         if player is None:
             raise LookupError(f"Игрок с id={player_id} не найден")

@@ -9,33 +9,50 @@ class SetService:
         self.tie_break_mode = False
 
     def add_point(self, player: str):
-        """
-        Добавляет очко в текущем гейме. Если гейм завершен, обновляет счёт сета.
-        """
+
+        # Добавляет очко в текущем гейме. Если гейм завершен, обновляет счёт сета.
+
+        if player not in ("player_1", "player_2"):
+            raise ValueError(f"Недопустимый игрок: {player}")
+
+        # Убедимся, что текущий гейм существует
+        if not hasattr(self, 'current_game') or self.current_game is None:
+            if self.tie_break_mode:
+                self.current_game = GameServiceTieBreak()
+            else:
+                self.current_game = GameService()
+
+        # Добавляем очко в текущий гейм
         game_finished = self.current_game.update_score(player)
 
         if game_finished:
-            self.update_set_result()
-            if not self.is_set_finished():
-                # Переход в тайбрейк при счете 6:6
-                if self.games_score["player_1"] == 6 and self.games_score["player_2"] == 6:
-                    self.tie_break_mode = True
-                    self.current_game = GameServiceTieBreak()
-                else:
-                    self.current_game = GameService()
+            # Обновляем счет геймов
+            winner = self.current_game.player_winner
+            if winner:
+                self.games_score[winner] += 1
+
+            # Проверяем, нужно ли активировать тай-брейк
+            if (self.games_score["player_1"] == 6 and
+                    self.games_score["player_2"] == 6 and
+                    not self.tie_break_mode):
+                self.tie_break_mode = True
+                self.current_game = GameServiceTieBreak()
+            elif not self.is_set_finished():
+                # Начинаем новый гейм
+                self.current_game = GameService()
 
     def update_set_result(self):
-        """
-        Обновляет счёт по геймам после завершения текущего гейма
-        """
+
+        # Обновляет счёт по геймам после завершения текущего гейма
+
         winner = self.current_game.player_winner
         if winner:
             self.games_score[winner] += 1
 
     def is_set_finished(self):
-        """
-        Проверяет, завершён ли сет: 6+ геймов и разница ≥ 2, либо победа в тайбрейке
-        """
+
+        # Проверяет, завершён ли сет: 6+ геймов и разница ≥ 2, либо победа в тайбрейке
+
         p1 = self.games_score["player_1"]
         p2 = self.games_score["player_2"]
 
@@ -50,7 +67,7 @@ class SetService:
         return False
 
     def to_dict(self):
-        """Преобразует состояние сета в словарь"""
+        # Преобразует состояние сета в словарь
         return {
             "games_score": self.games_score,
             "tie_break_mode": self.tie_break_mode,
@@ -63,9 +80,7 @@ class SetService:
         }
 
     def display_score(self):
-        """
-        Выводит текущий счёт сета и гейма
-        """
+        # Выводит текущий счёт сета и гейма
         print("Счёт по геймам: Player 1 -", self.games_score["player_1"],
               ", Player 2 -", self.games_score["player_2"])
 
@@ -76,7 +91,7 @@ class SetService:
             self.current_game.demonstrate_score()
 
     def load_state(self, state: dict):
-        """Восстанавливает SetService из состояния-словаря."""
+        # Восстанавливает SetService из состояния-словаря.
         self.games_score = state.get("games_score", {"player_1": 0, "player_2": 0})
         self.tie_break_mode = state.get("tie_break_mode", False)
         self.set_winner = state.get("set_winner")

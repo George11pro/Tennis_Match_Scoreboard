@@ -3,18 +3,46 @@
 <head>
     <meta charset="UTF-8">
     <title>Список игроков</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 40px; }
-        ul { border: 1px solid #ddd; padding: 20px; border-radius: 5px; }
-        li { padding: 8px; border-bottom: 1px solid #eee; }
-        li:last-child { border-bottom: none; }
-    </style>
+    <link rel="stylesheet" href="/static/tennis.css">
 </head>
 <body>
-    <h1>👥 Зарегистрированные игроки</h1>
+    <div class="container">
+        <h1>👥 Зарегистрированные игроки</h1>
 
-    {{ players_list }}
+        <div class="players-section">
+            {% if players %}
+            <div class="players-count">
+                Всего игроков: {{ players|length }}
+            </div>
 
-    <br><a href="/">⬅ На главную</a>
+            <table class="players-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Имя игрока</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for player in players %}
+                    <tr>
+                        <td class="player-id">{{ player.id }}</td>
+                        <td class="player-name">{{ player.name }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="no-players-message">
+                <p>❌ Нет зарегистрированных игроков</p>
+                <p>Для создания матча необходимо сначала добавить игроков в систему.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="navigation">
+            <a href="/" class="btn">⬅ На главную</a>
+            <a href="/new-match" class="btn">➕ Новый матч</a>
+        </div>
+    </div>
 </body>
 </html>

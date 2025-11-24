@@ -36,7 +36,7 @@ os.makedirs("templates", exist_ok=True)
 
 # Функция форматирования теннисных очков (вынесена на верхний уровень)
 def format_tennis_point(score, is_tie_break=False):
-    """Форматирует числовые очки в теннисный формат"""
+    # Форматирует числовые очки в теннисный формат
     if is_tie_break:
         return str(score)
     points_map = {0: '0', 1: '15', 2: '30', 3: '40'}
@@ -72,7 +72,7 @@ class TennisHTTPRequestHandler(BaseHTTPRequestHandler):
         self._send_response(json.dumps(serializable_data, ensure_ascii=False), "application/json", status)
 
     def _make_serializable(self, obj):
-        """Рекурсивно преобразует объект в сериализуемый формат"""
+        # Рекурсивно преобразует объект в сериализуемый формат
         if isinstance(obj, (str, int, float, bool, type(None))):
             return obj
         elif isinstance(obj, (list, tuple)):
@@ -95,7 +95,7 @@ class TennisHTTPRequestHandler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def _serve_static_file(self, path):
-        """Обслуживает статические файлы (CSS, JS, изображения)"""
+        # Обслуживает статические файлы (CSS, JS, изображения)
         try:
             # Убираем /static/ из пути
             file_path = path[8:]
@@ -128,10 +128,13 @@ class TennisHTTPRequestHandler(BaseHTTPRequestHandler):
             self._send_html(f"Ошибка при загрузке файла: {str(e)}", 500)
 
     def _prepare_match_data(self, state, match_dto):
-        """Подготавливает данные матча для шаблона с защитой от None"""
+        # Подготавливает данные матча для шаблона с защитой от None
+        print(f"🔍 Подготовка данных матча. State: {state}")  # ДЕБАГ
+
         # Защита от None
         if not isinstance(state, dict):
             state = {}
+            print("⚠️ State не является словарем, создаем пустой")
 
         # Получаем имена игроков
         player1 = self.player_dao.get_by_id(match_dto.player1_id)
@@ -140,29 +143,40 @@ class TennisHTTPRequestHandler(BaseHTTPRequestHandler):
         player1_name = player1.name if player1 else f"Игрок {match_dto.player1_id}"
         player2_name = player2.name if player2 else f"Игрок {match_dto.player2_id}"
 
-        sets_score = state.get('sets_score') or {}
+        # Безопасное извлечение данных из state
+        sets_score = state.get('sets_score') or {'player_1': 0, 'player_2': 0}
         current_set = state.get('current_set') or {}
-        games_score = current_set.get('games_score') or {}
-        current_game = current_set.get('current_game') or {}
+        games_score = current_set.get('games_score') or {'player_1': 0, 'player_2': 0}
+        current_game = current_set.get('current_game') or {'player_1_score': 0, 'player_2_score': 0}
+
+        print(f"🔍 Текущая игра: {current_game}")  # ДЕБАГ
 
         # Безопасное получение очков
-        p1_points = current_game.get('player_1_score', 0) if isinstance(current_game, dict) else 0
-        p2_points = current_game.get('player_2_score', 0) if isinstance(current_game, dict) else 0
+        if isinstance(current_game, dict):
+            p1_points = current_game.get('player_1_score', 0)
+            p2_points = current_game.get('player_2_score', 0)
+        else:
+            p1_points = 0
+            p2_points = 0
+            print("⚠️ current_game не является словарем")
 
-        tie_break_mode = current_set.get('tie_break_mode') or current_game.get('is_tie_break', False)
-        p1_point_display = format_tennis_point(p1_points, tie_break_mode)
-        p2_point_display = format_tennis_point(p2_points, tie_break_mode)
+        tie_break_mode = current_set.get('tie_break_mode', False)
+
+        # Форматируем очки для отображения
+        p1_point_display = self._format_tennis_point(p1_points, tie_break_mode)
+        p2_point_display = self._format_tennis_point(p2_points, tie_break_mode)
 
         # Определяем лидера в текущем гейме
         player1_leading = p1_points > p2_points
         player2_leading = p2_points > p1_points
 
-        # Безопасно подготавливаем данные о завершенных сетах
+        # Подготавливаем завершенные сеты
         completed_sets = []
-        raw_completed_sets = state.get('completed_sets', []) or []
+        raw_completed_sets = state.get('completed_sets', [])
+
         for i, completed_set in enumerate(raw_completed_sets):
-            if completed_set and isinstance(completed_set, dict):  # Проверяем, что сет не None
-                set_games = completed_set.get('games_score', {}) or {}
+            if completed_set and isinstance(completed_set, dict):
+                set_games = completed_set.get('games_score', {})
                 completed_sets.append({
                     'set_number': i + 1,
                     'player1_games': set_games.get('player_1', 0),
@@ -177,7 +191,7 @@ class TennisHTTPRequestHandler(BaseHTTPRequestHandler):
         if is_match_finished and match_winner:
             winner_name = player1_name if match_winner == 'player_1' else player2_name
 
-        return {
+        result = {
             'player1_name': player1_name,
             'player2_name': player2_name,
             'player1_sets': sets_score.get('player_1', 0),
@@ -195,8 +209,24 @@ class TennisHTTPRequestHandler(BaseHTTPRequestHandler):
             'completed_sets': completed_sets
         }
 
+        print(f"🔍 Подготовленные данные: {result}")  # ДЕБАГ
+        return result
+
+    def _format_tennis_point(self, score, is_tie_break=False):
+        # Форматирует числовые очки в теннисный формат
+        if is_tie_break:
+            return str(score)
+
+        points_map = {0: '0', 1: '15', 2: '30', 3: '40'}
+        if score <= 3:
+            return points_map.get(score, str(score))
+        elif score == 4:
+            return '40'  # Обычное 40
+        else:
+            return 'AD'  # Advantage
+
     def _prepare_finished_matches_data(self, finished_matches):
-        """Подготавливает данные завершенных матчей для таблицы"""
+        # Подготавливает данные завершенных матчей для таблицы
         matches_data = []
 
         for match in finished_matches:
@@ -219,7 +249,7 @@ class TennisHTTPRequestHandler(BaseHTTPRequestHandler):
         return matches_data
 
     def _get_match_state_from_dto(self, match_dto):
-        """Получает состояние матча из DTO объекта"""
+        # Получает состояние матча из DTO объекта
         if match_dto is None:
             return {}
         # Если у match_dto есть атрибут score, используем его
@@ -261,6 +291,7 @@ class TennisHTTPRequestHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed_path = urlparse(self.path)
         path = parsed_path.path
+        query_params = parse_qs(parsed_path.query)
 
         # Обслуживаем статические файлы
         if path.startswith("/static/"):
@@ -269,20 +300,26 @@ class TennisHTTPRequestHandler(BaseHTTPRequestHandler):
 
         try:
             if path == "/":
+                # Главная страница
                 html = self._render_template("index.html")
                 self._send_html(html)
 
             elif path == "/new-match":
-                html = self._render_template("new_match.html")
+                # Страница создания нового матча - передаем список игроков
+                players = self.player_handler.get_all_players()
+                html = self._render_template("new_match.html", {"players": players})
                 self._send_html(html)
 
             elif path.startswith("/match/"):
+                # Страница матча
                 try:
                     match_id = int(path.split("/")[-1])
+                    print(f"🔍 Загрузка матча ID: {match_id}")
                 except ValueError:
                     self._send_html("Неверный ID матча", 400)
                     return
 
+                # Получаем информацию о матче
                 match_dto = self.match_handler.get_match(match_id)
                 if not match_dto:
                     self._send_html("Матч не найден", 404)
@@ -294,22 +331,25 @@ class TennisHTTPRequestHandler(BaseHTTPRequestHandler):
                     try:
                         state = match_service.get_match_state()
                         if not isinstance(state, dict):
+                            print(f"⚠️ Состояние матча {match_id} не является словарем: {state}")
                             state = {}
                     except Exception as e:
-                        print(f"Ошибка при получении состояния матча: {e}")
+                        print(f"❌ Ошибка при получении состояния матча {match_id}: {e}")
                         state = {}
                 else:
+                    # Если матч не в активных, загружаем состояние из БД
                     state = self._get_match_state_from_dto(match_dto)
+                    print(f"📁 Матч {match_id} загружен из БД, состояние: {state}")
 
-                # Гарантируем, что state — словарь
+                # Гарантируем, что state - словарь
                 if not isinstance(state, dict):
                     state = {}
 
                 # Подготавливаем данные для шаблона
                 match_data = self._prepare_match_data(state, match_dto)
+                match_data["match_id"] = match_dto.id
 
                 # Рендерим таблицу матча
-                match_data["match_id"] = match_dto.id
                 match_table = self._render_template("match_table.html", match_data)
 
                 # Рендерим основную страницу матча
@@ -318,37 +358,61 @@ class TennisHTTPRequestHandler(BaseHTTPRequestHandler):
                     "player1_name": match_data['player1_name'],
                     "player2_name": match_data['player2_name'],
                     "match_table": match_table,
-                    "is_match_finished": match_data['is_match_finished']
+                    "is_match_finished": match_data['is_match_finished'],
+                    "winner_name": match_data['winner_name']
                 })
                 self._send_html(html)
 
             elif path == "/matches":
+                # Страница завершенных матчей
                 finished_matches = self.match_dao.get_finished_matches()
+
+                # Применяем фильтр по имени игрока, если указан
+                player_name_filter = query_params.get('player_name', [None])[0]
+                if player_name_filter:
+                    filtered_matches = []
+                    for match in finished_matches:
+                        player1 = self.player_dao.get_by_id(match.player1_id)
+                        player2 = self.player_dao.get_by_id(match.player2_id)
+                        winner = self.player_dao.get_by_id(match.winner_id) if match.winner_id else None
+
+                        # Проверяем совпадение имени в любом из игроков
+                        if (player1 and player_name_filter.lower() in player1.name.lower()) or \
+                                (player2 and player_name_filter.lower() in player2.name.lower()) or \
+                                (winner and player_name_filter.lower() in winner.name.lower()):
+                            filtered_matches.append(match)
+                    finished_matches = filtered_matches
 
                 # Подготавливаем данные для таблицы
                 matches_data = self._prepare_finished_matches_data(finished_matches)
 
                 # Рендерим таблицу завершенных матчей
                 matches_table = self._render_template("finished_matches_table.html", {
-                    "matches": matches_data
+                    "matches": matches_data,
+                    "player_name_filter": player_name_filter or ""
                 })
 
+                # Рендерим основную страницу
                 html = self._render_template("matches.html", {
                     "matches_table": matches_table
                 })
                 self._send_html(html)
 
             elif path == "/players":
+                # Страница списка игроков
                 players = self.player_handler.get_all_players()
-                players_list = "<ul>" + "".join(f"<li>ID: {p.id}, Имя: {p.name}</li>" for p in players) + "</ul>"
-                html = self._render_template("players.html", {"players_list": players_list})
+                html = self._render_template("players.html", {"players": players})
                 self._send_html(html)
 
             else:
+                # Страница не найдена
                 self._send_html("Страница не найдена", 404)
 
         except Exception as e:
-            self._send_html(f"Ошибка сервера: {str(e)}", 500)
+            print(f"💥 Критическая ошибка в do_GET: {e}")
+            import traceback
+            traceback.print_exc()
+            self._send_html(f"Внутренняя ошибка сервера: {str(e)}", 500)
 
     def do_POST(self):
         parsed = urlparse(self.path)
@@ -367,12 +431,20 @@ class TennisHTTPRequestHandler(BaseHTTPRequestHandler):
                     return
 
                 winner = data.get("winner", [None])[0]
+                print(f"🎾 Добавление очка: match_id={match_id}, winner={winner}")  # ДЕБАГ
+
                 if winner not in ["player1", "player2"]:
                     self._send_html("Неверный игрок", 400)
                     return
 
                 player_key = "player_1" if winner == "player1" else "player_2"
-                is_finished = self.match_handler.add_point(match_id, player_key)
+
+                try:
+                    is_finished = self.match_handler.add_point(match_id, player_key)
+                    print(f"✅ Очко добавлено. Матч завершен: {is_finished}")  # ДЕБАГ
+                except Exception as e:
+                    print(f"❌ Ошибка при добавлении очка: {e}")  # ДЕБАГ
+                    raise
 
                 if is_finished:
                     self._redirect("/matches")

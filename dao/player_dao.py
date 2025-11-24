@@ -33,4 +33,4 @@ class PlayerDAO(PlayerRepository):
     def find_by_name(self, name: str) -> Optional[PlayerDTO]:
         player = self.db.query(PlayerModel).filter(PlayerModel.name == name).first()
         return PlayerDTO.from_orm(player) if player else None
-    # Можно добавить find_by_name и др.
+

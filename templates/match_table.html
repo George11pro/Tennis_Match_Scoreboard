@@ -1,56 +1,78 @@
-<div class="match-table">
-    <form action="/match/{{ match_id }}" method="POST">
-        <table class="tennis-table">
-            <thead>
-                <tr>
-                    <th>Player</th>
-                    <th>Sets</th>
-                    <th>Games</th>
-                    <th>Points</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr class="{% if player1_leading %}leading{% endif %}">
-                    <td>{{ player1_name }}</td>
-                    <td>{{ player1_sets }}</td>
-                    <td>{{ player1_games }}</td>
-                    <td>{{ player1_points }}</td>
-                    <td>
-                        {% if not is_match_finished %}
-                        <button type="submit" name="winner" value="player1">Score</button>
-                        {% endif %}
-                    </td>
-                </tr>
-                <tr class="{% if player2_leading %}leading{% endif %}">
-                    <td>{{ player2_name }}</td>
-                    <td>{{ player2_sets }}</td>
-                    <td>{{ player2_games }}</td>
-                    <td>{{ player2_points }}</td>
-                    <td>
-                        {% if not is_match_finished %}
-                        <button type="submit" name="winner" value="player2">Score</button>
-                        {% endif %}
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </form>
+<div class="scoreboard">
+    <table class="tennis-table">
+        <thead>
+            <tr>
+                <th>Игрок</th>
+                <th>Сеты</th>
+                <th>Геймы</th>
+                <th>Очки</th>
+                <th>Действие</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="{% if player1_leading %}leading{% endif %}">
+                <td class="player-name">
+                    <strong>{{ player1_name }}</strong>
+                    {% if player1_leading %} 🎯 {% endif %}
+                </td>
+                <td class="score">{{ player1_sets }}</td>
+                <td class="score">{{ player1_games }}</td>
+                <td class="score">{{ player1_points }}</td>
+                <td class="action">
+                    {% if not is_match_finished %}
+                    <form method="POST" action="/match/{{ match_id }}" class="score-form">
+                        <input type="hidden" name="winner" value="player1">
+                        <button type="submit" class="btn-score">Score +</button>
+                    </form>
+                    {% else %}
+                    <span class="finished-text">Завершено</span>
+                    {% endif %}
+                </td>
+            </tr>
+            <tr class="{% if player2_leading %}leading{% endif %}">
+                <td class="player-name">
+                    <strong>{{ player2_name }}</strong>
+                    {% if player2_leading %} 🎯 {% endif %}
+                </td>
+                <td class="score">{{ player2_sets }}</td>
+                <td class="score">{{ player2_games }}</td>
+                <td class="score">{{ player2_points }}</td>
+                <td class="action">
+                    {% if not is_match_finished %}
+                    <form method="POST" action="/match/{{ match_id }}" class="score-form">
+                        <input type="hidden" name="winner" value="player2">
+                        <button type="submit" class="btn-score">Score +</button>
+                    </form>
+                    {% else %}
+                    <span class="finished-text">Завершено</span>
+                    {% endif %}
+                </td>
+            </tr>
+        </tbody>
+    </table>
 </div>
 
 {% if is_match_finished %}
-<div class="match-finished">
-    <h3>🏆 Match finished! Winner: {{ winner_name }}</h3>
+<div class="match-status finished">
+    <h3>🏆 Матч завершен! Победитель: {{ winner_name }}</h3>
 </div>
-{% elif tie_break_mode %}
-<div class="match-status">⚡ Tie-break</div>
+{% endif %}
+
+{% if tie_break_mode %}
+<div class="match-status tiebreak">
+    ⚡ Активен режим тай-брейка
+</div>
 {% endif %}
 
 {% if completed_sets %}
 <div class="completed-sets">
-    <h4>Completed sets:</h4>
-    {% for set in completed_sets %}
-    <span>Set {{ loop.index }}: {{ set.player1_games }}–{{ set.player2_games }}</span>
-    {% endfor %}
+    <h4>Завершенные сеты:</h4>
+    <div class="sets-list">
+        {% for set in completed_sets %}
+        <div class="set-result">
+            Сет {{ set.set_number }}: {{ set.player1_games }} - {{ set.player2_games }}
+        </div>
+        {% endfor %}
+    </div>
 </div>
 {% endif %}

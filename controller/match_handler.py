@@ -120,7 +120,7 @@ class MatchHandler:
         return self.match_dao.get_by_id(match_id)
 
     def load_match(self, match_id: int) -> bool:
-        """Загружает матч из БД в активные"""
+        # Загружает матч из БД в активные
         match_dto = self.match_dao.get_by_id(match_id)
         if match_dto:
             return self.ongoing_match.load_match_from_state(match_id, match_dto)

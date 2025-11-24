@@ -32,20 +32,28 @@ class MatchService:
         if self.match_winner:
             return True
 
+        # Убедимся, что текущий сет существует
+        if not hasattr(self, 'current_set') or self.current_set is None:
+            self.current_set = SetService()
+
+        # Добавляем очко в текущий сет
         self.current_set.add_point(player)
 
+        # Проверяем, завершился ли сет
         if self.current_set.is_set_finished():
             winner = self.current_set.set_winner
             if winner:
                 self.sets_score[winner] += 1
                 self.completed_sets.append(self.current_set)
 
+            # Проверяем, завершился ли матч
             if self._is_match_finished():
                 self.match_winner = (
                     "player_1" if self.sets_score["player_1"] > self.sets_score["player_2"] else "player_2"
                 )
                 return True
 
+            # Начинаем новый сет
             self.current_set = SetService()
 
         return self.match_winner is not None
@@ -73,6 +81,7 @@ class MatchService:
             if current_set and hasattr(current_set, 'to_dict'):
                 current_set_data = current_set.to_dict()
             elif current_set:
+                # Если current_set есть, но нет to_dict, попробуем получить его атрибуты
                 current_set_data = {
                     "games_score": getattr(current_set, 'games_score', {}),
                     "tie_break_mode": getattr(current_set, 'tie_break_mode', False),
@@ -88,8 +97,8 @@ class MatchService:
                 "sets_score": getattr(self, 'sets_score', {"player_1": 0, "player_2": 0}),
                 "is_match_finished": getattr(self, 'match_winner', None) is not None,
                 "match_winner": getattr(self, 'match_winner', None),
-                "current_set": {},
-                "completed_sets": []
+                "current_set": current_set_data,
+                "completed_sets": completed_sets_data
             }
             return state
         except Exception as e:
@@ -109,7 +118,9 @@ class MatchService:
         """
         Проверяет, взял ли кто-то достаточное количество сетов для победы.
         """
-        return any(sets_won >= self.sets_to_win for sets_won in self.sets_score.values())
+        p1_sets = self.sets_score.get("player_1", 0)
+        p2_sets = self.sets_score.get("player_2", 0)
+        return p1_sets >= self.sets_to_win or p2_sets >= self.sets_to_win
 
 
     def display_score(self) -> None:
